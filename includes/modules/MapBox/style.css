@@ -1,6 +1,6 @@
 /* style.css */
 .mapbox-container {
-  margin: 10px; /* Ajusta según tus necesidades */
+  margin: 0; /* Ajusta según tus necesidades */
   border: 1px solid #ccc; /* Añade un borde al contenedor del mapa */
 }
 

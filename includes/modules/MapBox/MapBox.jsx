@@ -105,7 +105,7 @@ class MapBox extends Component {
     if (description) {
       marker.setPopup(new window.mapboxgl.Popup({ closeButton: false }).setHTML(description));
     }
-    marker.addTo(map);
+    // marker.addTo(map);
 
     map.addControl(new window.mapboxgl.NavigationControl());
 

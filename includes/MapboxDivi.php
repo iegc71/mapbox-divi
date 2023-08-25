@@ -9,7 +9,7 @@ class IGC_MapboxDivi extends DiviExtension {
 	 *
 	 * @var string
 	 */
-	public $gettext_domain = 'igc-mapbox-divi';
+	public $gettext_domain = 'igc_mapbox_divi';
 
 	/**
 	 * The extension's WP Plugin name.
