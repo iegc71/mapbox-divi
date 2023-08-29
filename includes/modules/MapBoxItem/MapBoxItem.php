@@ -85,6 +85,22 @@ class IGC_MapBox_Item extends ET_Builder_Module {
 		);
 	}
 
+  public function get_child_json_data() {
+    $latitude = $this->props['latitude'];
+    $longitude = $this->props['longitude'];
+    $markercolor = $this->props['markercolor'];
+    $description = $this->props['description'];
+
+    $json_data = array(
+        'latitude' => $latitude,
+        'longitude' => $longitude,
+        'markercolor' => $markercolor,
+        'description' => $description,
+    );
+
+    return wp_json_encode($json_data);
+  }
+
 	/**
 	 * Render module output
 	 *
@@ -97,9 +113,23 @@ class IGC_MapBox_Item extends ET_Builder_Module {
 	 * @return string module's rendered output
 	 */
 	function render( $attrs, $content = null, $render_slug ) {
-    // Guardar el valor en la base de datos para que esté disponible en el módulo padre
-    et_builder_element_save_props( $this->props );
+    // $parent_module = self::get_parent_modules('page')['igc_mapbox']; //slug of parent module
+    // $token = $parent_module->shortcode_atts['mapbox_api_key'];
+    $longitude = $this->props['longitude'];
+    $latitude = $this->props['latitude'];
+    $markercolor = $this->props['markercolor'];
+    $description = html_entity_decode(esc_js(stripslashes_deep($this->props['description'])));
 
+    $output = sprintf(
+			'<div class="igc_marker" data-lat="%1$s" data-lng="%2$s" data-color="%3$s" data-desc="%4$s">
+			</div>',
+			esc_attr( et_()->to_css_decimal( $latitude ) ),
+			esc_attr( et_()->to_css_decimal( $longitude ) ),
+      esc_attr( $markercolor ),
+      esc_attr( $description )
+		);
+
+		return $output;
 	}
 }
 

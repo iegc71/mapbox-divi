@@ -78,6 +78,7 @@ class IGC_MapBox extends ET_Builder_Module {
       'mapbox_style' => array(
         'label'           => esc_html__( 'Map Style', 'igc_mapbox_divi' ),
         'type'            => 'text',
+        'default'         => 'mapbox://styles/mapbox/streets-v9',
         'option_category' => 'basic_option',
         'toggle_slug'     => 'mapbox',
         'description'     => esc_html__( 'Enter your <a target="_blank" href="https://studio.mapbox.com/">custom style</a>.', "igc_mapbox_divi" ),
@@ -153,17 +154,13 @@ class IGC_MapBox extends ET_Builder_Module {
 
 
 	public function render( $attrs, $content = null, $render_slug ) {
-    $children = $this->shortcode_contents();
-    // var_dump($children); die();
+
     $mapbox_api_key = $this->props['mapbox_api_key'];//get_option( 'mapbox_api_key' ); // Obtener la clave de API almacenada en las opciones
     if ( ! empty( $mapbox_api_key ) ) {
-      $longitude = $this->props['longitude'];
-      $latitude = $this->props['latitude'];
-      $markercolor = $this->props['markercolor'];
       $zoom = $this->props['zoom'];
       $navigation = $this->props['navigation'];
-      $description = html_entity_decode(esc_js(stripslashes_deep($this->props['description'])));
-      $map_style = 'mapbox://styles/mapbox/streets-v11';
+      $map_style = $this->props['mapbox_style'];
+      echo $this->content;
       ob_start(); // Start output buffering
         ?>
         <div id="igc-mapbox-container">
@@ -171,8 +168,31 @@ class IGC_MapBox extends ET_Builder_Module {
           <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
           <div id='igc-mapbox' style='width: 100%; height: 450px;'></div>
           <script>
+            // recoger los atributos de los marcadores
+            var marker_data = [];
+            document.querySelectorAll('.igc_marker').forEach( elem => {
+              // console.log(elem.getAttribute('data-lat'));
+              marker_data.push({
+                'latitude' : parseFloat(elem.getAttribute('data-lat')),
+                'longitude' : parseFloat(elem.getAttribute('data-lng')),
+                'markercolor' : elem.getAttribute('data-color'),
+              });
+            });
+
+            var totalLatitudes = 0;
+            var totalLongitudes = 0;
+
+            marker_data.forEach(marker => {
+              totalLatitudes += marker.latitude;
+              totalLongitudes += marker.longitude;
+            });
+
+            var averageLatitude = totalLatitudes / marker_data.length;
+            var averageLongitude = totalLongitudes / marker_data.length;
+
+            var mapCenter = [averageLongitude, averageLatitude];
+
             mapboxgl.accessToken = '<?php echo esc_js( stripslashes_deep($mapbox_api_key) ); ?>';
-            var mapCenter = [<?php echo esc_js($longitude); ?>, <?php echo esc_js($latitude); ?>];
 
             var mapOptions ={
                 container: 'igc-mapbox',
@@ -184,22 +204,22 @@ class IGC_MapBox extends ET_Builder_Module {
 
             var map = new mapboxgl.Map(mapOptions);
 
-            // Agregar el marcador
-            var markerOptions ={
-              color:'<?php echo $markercolor; ?>',
-              draggable:false
-            };
-            var marker = new mapboxgl.Marker(markerOptions)
-              .setLngLat(mapCenter);
-            if ('<?php echo !empty($description) ? 'true' : 'false'; ?>' === 'true') {
-              marker.setPopup(new mapboxgl.Popup({ closeButton: false }).setHTML('<?php echo $description; ?>'))
-            }
-            marker.addTo(map);
             // Add zoom and rotation controls to the map.
             if ('<?php echo $navigation ?>' === 'on') map.addControl(new mapboxgl.NavigationControl());
 
+            // Agregar el marcador
+            marker_data.forEach(marker => {
+              new mapboxgl.Marker({
+                color: marker.markercolor,
+                draggable:false,
+              }).setLngLat([marker.longitude, marker.latitude]).addTo(map);
+              new mapboxgl.Popup({ closeOnClick: false })
+                .setLngLat([marker.longitude + 5, marker.latitude])
+                .setHTML('<h1>Hello World!</h1>')
+                .addTo(map);
+            });
+
           </script>
-          <ChildModule parentValue="valor del padre" />
         </div>
         <?php
         return ob_get_clean(); // Return the content and clear the buffer
