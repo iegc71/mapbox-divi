@@ -81,7 +81,7 @@ class IGC_MapBox extends ET_Builder_Module {
         'default'         => 'mapbox://styles/mapbox/streets-v9',
         'option_category' => 'basic_option',
         'toggle_slug'     => 'mapbox',
-        'description'     => esc_html__( 'Enter your <a target="_blank" href="https://studio.mapbox.com/">custom style</a>.', "igc_mapbox_divi" ),
+        'description'     => esc_html__( 'Enter your <a target="_blank" href="https://studio.mapbox.com/">custom style or leave blank to use the default style</a>.', "igc_mapbox_divi" ),
       ),
       'zoom'                      => array(
 				'label'           => esc_html__( 'Zoom', 'igc_mapbox_divi' ),
