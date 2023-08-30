@@ -110,45 +110,7 @@ class IGC_MapBox extends ET_Builder_Module {
 				),
         'default'         => 'on',
       ),
-      'latitude' => array(
-        'label'             => esc_html__( 'Latitude', 'igc_mapbox_divi' ),
-        'type'              => 'text',
-        'number_validation' => true,
-        'value_type'        => 'float',
-        'value_min'         => -90,
-				'value_max'         => 90,
-        'default_on_front'  => '0',
-				'hover'             => 'tabs',
-        'option_category'   => 'basic_option',
-        'toggle_slug'       => 'marker',
-      ),
-      'longitude' => array(
-        'label'             => esc_html__( 'Longitude', 'igc_mapbox_divi' ),
-        'type'              => 'text',
-        'number_validation' => true,
-        'value_type'        => 'float',
-        'value_min'         => -180,
-				'value_max'         => 180,
-        'default_on_front'  => '0',
-				'hover'             => 'tabs',
-        'option_category'   => 'basic_option',
-        'toggle_slug'       => 'marker',
-      ),
-      'markercolor'    => array(
-        'label'        => esc_html__( 'Marker Color', 'igc_mapbox_divi' ),
-        'type'         => 'color-alpha',
-        'custom_color' => true,
-        'default'      => '#FF0000',
-        'option_category'   => 'basic_option',
-        'toggle_slug'  => 'marker',
-      ),
-      'description'         => array(
-        'label'             => esc_html__( 'Marker Information', 'igc_mapbox_divi' ),
-        'type'              => 'tiny_mce',
-        'option_category'   => 'basic_option',
-        'toggle_slug'       => 'marker',
-        'description'       => esc_html__( 'Content entered here will appear when you click on the marker.', 'igc_mapbox_divi' ),
-      ),
+
     );
   }
 
@@ -168,14 +130,15 @@ class IGC_MapBox extends ET_Builder_Module {
           <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
           <div id='igc-mapbox' style='width: 100%; height: 450px;'></div>
           <script>
-            // recoger los atributos de los marcadores
+            // get attributes from child module
             var marker_data = [];
             document.querySelectorAll('.igc_marker').forEach( elem => {
-              // console.log(elem.getAttribute('data-lat'));
+              console.log("des: " + elem.description);
               marker_data.push({
                 'latitude' : parseFloat(elem.getAttribute('data-lat')),
                 'longitude' : parseFloat(elem.getAttribute('data-lng')),
                 'markercolor' : elem.getAttribute('data-color'),
+                'description' : decodeURIComponent(elem.getAttribute('data-desc'))
               });
             });
 
@@ -204,20 +167,22 @@ class IGC_MapBox extends ET_Builder_Module {
 
             var map = new mapboxgl.Map(mapOptions);
 
-            // Add zoom and rotation controls to the map.
-            if ('<?php echo $navigation ?>' === 'on') map.addControl(new mapboxgl.NavigationControl());
-
-            // Agregar el marcador
             marker_data.forEach(marker => {
-              new mapboxgl.Marker({
+              var mkr = new mapboxgl.Marker({
                 color: marker.markercolor,
                 draggable:false,
-              }).setLngLat([marker.longitude, marker.latitude]).addTo(map);
-              new mapboxgl.Popup({ closeOnClick: false })
-                .setLngLat([marker.longitude + 5, marker.latitude])
-                .setHTML('<h1>Hello World!</h1>')
-                .addTo(map);
+              }).setLngLat([marker.longitude, marker.latitude]);
+              console.log(marker.description);
+              if (marker.description !== '') {
+                mkr.setPopup(new mapboxgl
+                .Popup({ closeButton: false })
+                .setHTML(marker.description));
+              }
+              mkr.addTo(map);
             });
+
+            // Add zoom and rotation controls to the map.
+            if ('<?php echo $navigation ?>' === 'on') map.addControl(new mapboxgl.NavigationControl());
 
           </script>
         </div>
