@@ -81,7 +81,7 @@ class IGC_MapBox extends ET_Builder_Module {
         'default'         => 'mapbox://styles/mapbox/streets-v9',
         'option_category' => 'basic_option',
         'toggle_slug'     => 'mapbox',
-        'description'     => esc_html__( 'Enter your <a target="_blank" href="https://studio.mapbox.com/">custom style or leave blank to use the default style</a>.', "igc_mapbox_divi" ),
+        'description'     => esc_html__( 'Enter your <a target="_blank" href="https://studio.mapbox.com/">custom style</a> or leave blank to use the default style.', "igc_mapbox_divi" ),
       ),
       'zoom'                      => array(
 				'label'           => esc_html__( 'Zoom', 'igc_mapbox_divi' ),
@@ -132,7 +132,7 @@ class IGC_MapBox extends ET_Builder_Module {
           <script>
             // get attributes from child module
             var marker_data = [];
-            document.querySelectorAll('.igc_marker').forEach( elem => {
+            document.querySelectorAll('.igc_mapbox_marker').forEach( elem => {
               console.log("des: " + elem.description);
               marker_data.push({
                 'latitude' : parseFloat(elem.getAttribute('data-lat')),

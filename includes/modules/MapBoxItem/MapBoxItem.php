@@ -107,7 +107,7 @@ class IGC_MapBox_Item extends ET_Builder_Module {
     $description = preg_replace('/<p>$/', '', $description);
 
     $output = sprintf(
-			'<div class="igc_marker" data-lat="%1$s" data-lng="%2$s" data-color="%3$s" data-desc="%4$s">
+			'<div class="igc_mapbox_marker" data-lat="%1$s" data-lng="%2$s" data-color="%3$s" data-desc="%4$s">
 			</div>',
 			esc_attr( et_()->to_css_decimal( $latitude ) ),
 			esc_attr( et_()->to_css_decimal( $longitude ) ),

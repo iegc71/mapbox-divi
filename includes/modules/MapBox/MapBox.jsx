@@ -10,12 +10,11 @@ class MapBox extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      mapError: false,
       map: null,
-      marker: null,
       nav: null,
+      childContent: null,
       navigation: this.props.navigation,
-      mapStyle: this.props.mapStyle || 'mapbox://styles/mapbox/streets-v11',
+      mapStyle: this.props.mapbox_style || 'mapbox://styles/mapbox/streets-v11',
       sizingStyles: {
         width: props.width,
         height: props.height,
@@ -45,12 +44,10 @@ class MapBox extends Component {
   }
 
   initMap() {
-    const { markercolor, description, zoom } = this.props;
-    const mapCenter = this.coors();
+    const { zoom } = this.props;
     const mapOptions = {
       container: 'igc-mapbox',
       style: this.state.mapStyle,
-      center: mapCenter,
       zoom: zoom,
       scrollZoom: false,
     };
@@ -62,24 +59,50 @@ class MapBox extends Component {
     // disable map rotation using touch rotation gesture
     map.touchZoomRotate.disableRotation();
 
-    map.on('error', (error) => {
-      console.error('Mapbox error:', error);
-      this.setState({ mapError: true }); // Agregar esta línea para indicar que hay un error.
-    });
-    map.repaint = true;
-
-    const markerOptions = {
-      color: markercolor,
-      draggable: false,
-    };
-    const marker = new window.mapboxgl.Marker(markerOptions).setLngLat(mapCenter);
-    if (description) {
-      marker.setPopup(new window.mapboxgl.Popup({ closeButton: false }).setHTML(description));
-    }
-
-    // this.setState({ map, marker });
     this.setState({ map });
     this.updateNavigationControl();
+    this.updateMarkers();
+  }
+
+  updateMarkers() {
+    const { map } = this.state;
+    var marker_data = [];
+    document.querySelectorAll('.igc_mapbox_marker').forEach( elem => {
+      marker_data.push({
+        'latitude' : parseFloat(elem.getAttribute('data-lat')),
+        'longitude' : parseFloat(elem.getAttribute('data-lng')),
+        'markercolor' : elem.getAttribute('data-color'),
+        'description' : decodeURIComponent(elem.getAttribute('data-desc'))
+      });
+      elem.remove();
+    });
+
+    // Set center of map
+    var totalLatitudes = 0;
+    var totalLongitudes = 0;
+
+    marker_data.forEach(marker => {
+      totalLatitudes += marker.latitude;
+      totalLongitudes += marker.longitude;
+      // Create new marker
+      if (!map) return;
+      const newMarker = new window.mapboxgl.Marker({
+        color: marker.markercolor,
+        draggable: false,
+      })
+        .setLngLat([marker.longitude, marker.latitude])
+        .addTo(map);
+      if (marker.description !== '') {
+        newMarker.setPopup(new window.mapboxgl
+        .Popup({ closeButton: false })
+        .setHTML(marker.description));
+      }
+    });
+    var averageLatitude = totalLatitudes / marker_data.length;
+    var averageLongitude = totalLongitudes / marker_data.length;
+
+    var mapCenter = [averageLongitude, averageLatitude];
+    if (map) map.setCenter(mapCenter);
   }
 
   updateNavigationControl() {
@@ -100,18 +123,20 @@ class MapBox extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.mapStyle !== this.props.mapStyle) {
-      this.initMap();
-      this.setState({ mapStyle: this.props.mapStyle });
+    if (prevProps.childContent !== this.props.content) {
+      console.warn('Hubo cambios en marcadores');
+      if (this.state.map) {
+        this.updateMarkers();
+      }
+    }
+    if (prevProps.mapStyle !== this.props.mapbox_style) {
+      this.updateMapStyle();
     }
     if (prevProps.mapbox_api_key !== this.props.mapbox_api_key) {
-      if (this.state.mapError) this.setState({ mapError: false });
       this.loadMapbox();
     }
     if (prevProps.navigation !== this.props.navigation) {
       this.updateNavigationControl();
-
-      this.setState({ navigation: this.props.navigation });
     }
     if (
       prevProps.longitude !== this.props.longitude ||
@@ -119,7 +144,7 @@ class MapBox extends Component {
       prevProps.markercolor !== this.props.markercolor ||
       prevProps.description !== this.props.description
     ) {
-      this.updateMarker();
+      this.updateMarkers();
       this.updateMap();
     }
     if (
@@ -143,51 +168,37 @@ class MapBox extends Component {
   updateMap() {
     const { map } = this.state;
     if (map) {
-      // Hacer operaciones en el mapa, como cambiar marcadores, zoom, etc.
-      map.setCenter(this.coors());
       map.setZoom(this.props.zoom);
       map.resize();
     }
   }
 
-  updateMarker() {
-    const { map, marker } = this.state;
-    const { description } = this.props;
-    if (marker) {
-      marker.remove();
-      const newMarker = new window.mapboxgl.Marker({
-        color: this.props.markercolor,
-        draggable: false,
-      })
-        .setLngLat(this.coors())
-        .addTo(map);
+  updateMapStyle () {
+    const { map } = this.state;
+    const { mapbox_style: myStyle } = this.props;
 
-      if (description) {
-        newMarker.setPopup(new window.mapboxgl.Popup({ closeButton: false }).setHTML(description));
+    // Vertify that myStyle is a string
+    if (typeof myStyle === 'string' && myStyle.startsWith('mapbox://styles/')) {
+      // Get the tokens after the "mapbox://styles/"
+      const styleTokens = myStyle.split('mapbox://styles/')[1].split('/');
+      // Check if there are two tokens separated by "/"
+      if (styleTokens.length === 2) {
+        try {
+          if (!map) return;
+          map.once('styledata', () => {
+            console.log("Style loaded");
+          });
+
+          map.setStyle(myStyle);
+        } catch (error) {
+          console.error("Error loading the mapbox style:", error);
+        }
+      } else {
+        console.error("Style format is invalid");
       }
-      newMarker.addTo(map);
-      this.setState({ marker: newMarker });
+    } else {
+      console.error("Style format is invalid");
     }
-  }
-
-  coors() {
-    let longitude = parseFloat(this.props.longitude) || 0;
-    let latitude = parseFloat(this.props.latitude) || 0;
-    const coorsPattern = /^-?\d+(\.\d+)?$/;
-    if (latitude < -90) {
-      latitude = -90;
-    } else if (latitude > 90) {
-      latitude = 90;
-    }
-    if (longitude < -180) {
-      longitude = -180;
-    } else if (longitude > 180) {
-      longitude = 180;
-    }
-    if (!coorsPattern.test(latitude) || !coorsPattern.test(longitude)) {
-      return [0, 0];
-    }
-    return [longitude, latitude];
   }
 
   updateSizingStyles() {
@@ -205,15 +216,7 @@ class MapBox extends Component {
 
   render() {
     const mapboxApiToken = this.props.mapbox_api_key;
-    const { sizingStyles, mapError } = this.state;
-
-    if (mapError) {
-      return (
-        <div class="igc-mapbox-error">
-          <p>An error occurred while loading the map.</p>
-        </div>
-      );
-    }
+    const { sizingStyles } = this.state;
 
     if (!mapboxApiToken) {
       return (
@@ -227,6 +230,7 @@ class MapBox extends Component {
       <div id="igc-mapbox-container" className="mapbox-container">
         <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
         <div id='igc-mapbox' className="mapbox-map" style={{ ...sizingStyles }}></div>
+        <div className="dicm-content">{this.props.content}</div>
       </div>
     );
   }
