@@ -1,0 +1,30 @@
+/* style.css */
+
+.mapboxgl-canvas-container {
+  height: 100vh;
+}
+
+#igc-mapbox-container {
+  margin: 0;
+  border: 1px solid #ccc;
+}
+
+li.igc_mapbox.et-fb-has-svg-icon svg {
+  height: 16px;
+  margin-top: 5px;
+}
+
+li.igc_mapbox.et-fb-has-svg-icon {
+  background: #e4f1ff !important;
+}
+
+.igc-mapbox-error {
+  background: #fff3ee;
+  display: inline-block;
+  padding: 4px 10px;
+  color: #842a2a;
+}
+
+.igc_mapbox_marker {
+  display: none;
+}

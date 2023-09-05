@@ -1,24 +1,23 @@
 /* style.css */
-.mapbox-container {
-  margin: 0; /* Ajusta según tus necesidades */
-  border: 1px solid #ccc; /* Añade un borde al contenedor del mapa */
-}
-
-.mapbox-map {
-  width: 100%;
-  height: 100%;
-}
 
 .mapboxgl-canvas-container {
   height: 100vh;
 }
 
-li.igc_mapbox.et-fb-has-svg-icon svg {
+#igc-mapbox-container {
+  margin: 0;
+  border: 1px solid #ccc;
+}
+
+li.igc_mapbox.et-fb-has-svg-icon svg,
+li.igc_mapbox-fullwidth.et-fb-has-svg-icon svg
+{
   height: 16px;
   margin-top: 5px;
 }
 
-li.igc_mapbox.et-fb-has-svg-icon {
+li.igc_mapbox.et-fb-has-svg-icon,
+li.igc_mapbox-fullwidth.et-fb-has-svg-icon {
   background: #e4f1ff !important;
 }
 
@@ -27,4 +26,8 @@ li.igc_mapbox.et-fb-has-svg-icon {
   display: inline-block;
   padding: 4px 10px;
   color: #842a2a;
+}
+
+.igc_mapbox_marker {
+  display: none;
 }

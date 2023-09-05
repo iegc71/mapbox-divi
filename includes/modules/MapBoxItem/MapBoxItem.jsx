@@ -8,8 +8,13 @@ class MapboxItem extends Component {
 
   render() {
     return (
-      <div className="igc_mapbox_marker" data-lat={this.props.latitude} data-lng={this.props.longitude} data-color={this.props.markercolor} data-desc={this.props.description}>
-			</div>
+      <div
+        className="igc_mapbox_marker"
+        data-lat={this.props.latitude}
+        data-lng={this.props.longitude}
+        data-color={this.props.markercolor || '#ff0000'}
+        data-desc={this.props.description}
+      ></div>
     );
   }
 }

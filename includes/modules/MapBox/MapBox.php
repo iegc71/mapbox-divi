@@ -166,6 +166,10 @@ class IGC_MapBox extends ET_Builder_Module {
             };
 
             var map = new mapboxgl.Map(mapOptions);
+            // disable map rotation using right click + drag
+            map.dragRotate.disable();
+            // disable map rotation using touch rotation gesture
+            map.touchZoomRotate.disableRotation();
 
             marker_data.forEach(marker => {
               var mkr = new mapboxgl.Marker({
@@ -182,7 +186,7 @@ class IGC_MapBox extends ET_Builder_Module {
             });
 
             // Add zoom and rotation controls to the map.
-            if ('<?php echo $navigation ?>' === 'on') map.addControl(new mapboxgl.NavigationControl());
+            if ('<?php echo $navigation ?>' === 'on') map.addControl(new mapboxgl.NavigationControl({showCompass: false}));
 
           </script>
         </div>
